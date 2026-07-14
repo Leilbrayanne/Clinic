@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Patient Record - Aetheria{% endblock %}
+
+{% block extra_css %}
+<style>
+    .editor-card {
+        max-width: 750px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 3rem 2.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.25);
+    }
+
+    .section-subtitle {
+        color: var(--primary);
+        font-size: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(13, 148, 136, 0.2);
+        padding-bottom: 0.5rem;
+        grid-column: 1 / -1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem; max-width:750px; margin-left:auto; margin-right:auto;">
+        <a href="{% url 'doctor_patient_view' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Patient Directory</a>
+    </div>
+
+    <div class="editor-card">
+        <h2 style="font-family:var(--font-display); font-size:1.75rem; font-weight:700; margin-bottom:0.5rem;"><i class="fa-solid fa-user-doctor" style="color:var(--primary);"></i> Edit Patient Health File (Doctor)</h2>
+        <p style="color:var(--text-secondary); margin-bottom:2rem;">Updating medical logs, diagnostic records, and triage parameters for <strong>{{ patient.name }}</strong>.</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="section-subtitle">Demographics & Contact Info</div>
+                
+                <div class="form-group">
+                    <label for="id_name">Patient Name</label>
+                    <input type="text" name="name" id="id_name" class="form-control" required value="{{ patient.name }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_email">Email Address</label>
+                    <input type="email" name="email" id="id_email" class="form-control" required value="{{ patient.email }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="id_phone">Phone Number</label>
+                    <input type="text" name="phone" id="id_phone" class="form-control" required value="{{ patient.phone }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="id_age">Age (Years)</label>
+                    <input type="number" name="age" id="id_age" class="form-control" required value="{{ patient.age|default:28 }}">
+                </div>
+
+                <div class="section-subtitle">Triage Vitals Check</div>
+                
+                <div class="form-group">
+                    <label for="id_weight">Weight (kg)</label>
+                    <input type="number" name="weight" id="id_weight" class="form-control" step="0.1" value="{{ patient.weight|default:60.0 }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="id_height">Height (cm)</label>
+                    <input type="number" name="height" id="id_height" class="form-control" step="0.1" value="{{ patient.height|default:170.0 }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="id_temperature">Body Temperature (&deg;C)</label>
+                    <input type="number" name="temperature" id="id_temperature" class="form-control" step="0.1" value="{{ patient.temperature|default:36.6 }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="id_tension">Blood Tension (mmHg)</label>
+                    <input type="text" name="tension" id="id_tension" class="form-control" value="{{ patient.tension|default:'120/80' }}">
+                </div>
+
+                <div class="section-subtitle">Clinical Assessment & Diagnosis</div>
+                
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="id_reason">Intake Consultation Diagnosis / Notes</label>
+                    <input type="text" name="reason" id="id_reason" class="form-control" required value="{{ patient.reason }}">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:1.25rem; margin-top:2rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                    <i class="fa-solid fa-circle-check"></i> Save Record Changes
+                </button>
+                <a href="{% url 'doctor_patient_view' %}" class="btn btn-secondary" style="padding: 0.75rem 2rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

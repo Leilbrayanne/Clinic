@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Directory - Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .manager-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-bottom: 2rem;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .custom-table th, .custom-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table th {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .custom-table td {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+
+    .search-bar {
+        display: flex;
+        gap: 0.75rem;
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 0.6rem 1rem;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: white;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        padding: 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.9rem;
+        text-decoration: none;
+        color: var(--text-secondary);
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+
+    .btn-icon:hover {
+        color: white;
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'dashboard_doctor' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Doctor Portal</a>
+    </div>
+
+    <div class="manager-section-header">
+        <div>
+            <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-solid fa-folder-open" style="color:var(--primary);"></i> Patient Directories</h1>
+            <p style="color:var(--text-secondary);">Browse, audit patient histories, clinical vitals, and review scheduled health files.</p>
+        </div>
+        
+        <!-- Search -->
+        <form method="GET" action="{% url 'doctor_patient_view' %}" class="search-bar">
+            <input type="text" name="search" placeholder="Search patient by name..." value="{{ search_query|default:'' }}" class="search-input">
+            <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+
+    <!-- PATIENT LIST TABLE -->
+    <div class="table-container">
+        {% if patients %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Age</th>
+                        <th>Vitals Status</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td style="font-weight:600;">{{ patient.name }}</td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.phone }}</td>
+                            <td>{{ patient.age|default:'N/A' }} Yrs</td>
+                            <td>
+                                {% if patient.temperature and patient.tension %}
+                                    <span style="color:var(--success); font-weight:600;"><i class="fa-solid fa-heart-pulse"></i> Vitals Ready</span>
+                                {% else %}
+                                    <span style="color:var(--warning); font-weight:600;"><i class="fa-solid fa-circle-question"></i> Pending Vitals</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align:right;">
+                                <div class="action-btns" style="justify-content: flex-end;">
+                                    <!-- Details -->
+                                    <a href="{% url 'doctor_patient_details' id=patient.id %}" class="btn-icon" title="Open health files"><i class="fa-solid fa-circle-info"></i></a>
+                                    <!-- Update -->
+                                    <a href="{% url 'doctor_update_patient' id=patient.id %}" class="btn-icon" title="Edit patient"><i class="fa-solid fa-pen-to-square"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                <i class="fa-solid fa-folder-open" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No patient registries found matching the search criteria.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

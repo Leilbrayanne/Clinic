@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Cashier Portal - Aetheria Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cashier-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .action-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2.25rem;
+        text-align: center;
+        transition: var(--transition-smooth);
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+        box-shadow: 0 12px 30px rgba(13, 148, 136, 0.15);
+    }
+
+    .action-icon {
+        width: 4rem;
+        height: 4rem;
+        border-radius: 50%;
+        background: rgba(13, 148, 136, 0.1);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem;
+        transition: var(--transition-smooth);
+    }
+
+    .action-card:hover .action-icon {
+        background: var(--primary);
+        color: white;
+    }
+
+    .action-card h3 {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .action-card p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1.75rem;
+        min-height: 2.7rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 3.5rem;">
+        <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.5rem; letter-spacing:-0.02em;">Cashier Portal</h1>
+        <p style="color:var(--text-secondary);">Manage patient billing accounts, collect registration payments, and generate patient statements.</p>
+    </div>
+
+    <!-- QUICK ACTIONS CARDS -->
+    <div class="cashier-grid">
+        <!-- Patient Directory -->
+        <div class="action-card">
+            <div class="action-icon"><i class="fa-solid fa-hospital-user"></i></div>
+            <h3>Patient Profiles</h3>
+            <p>Add new walk-in patients, view profiles, and manage payment information.</p>
+            <a href="{% url 'cashier_patient_view' %}" class="btn btn-primary" style="width:100%;"><i class="fa-solid fa-users"></i> Access Directory</a>
+        </div>
+
+        <!-- Search Patient -->
+        <div class="action-card">
+            <div class="action-icon" style="color:var(--secondary); background:rgba(99,102,241,0.1);"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <h3>Search Patient</h3>
+            <p>Look up patient medical files and registration dates instantly by name.</p>
+            <a href="{% url 'cashier_patient_view' %}?search=" class="btn btn-secondary" style="width:100%;"><i class="fa-solid fa-magnifying-glass"></i> Search Index</a>
+        </div>
+
+        <!-- Financial Statement PDF -->
+        <div class="action-card">
+            <div class="action-icon" style="color:var(--success); background:rgba(16,185,129,0.1);"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <h3>Patient Statements</h3>
+            <p>Generate high-quality PDF reports of patient intake dates and collected billing files.</p>
+            
+            <form method="POST" action="{% url 'cashier_generate_patient_report' %}" style="display:none;" id="cashier_pdf_form">
+                {% csrf_token %}
+                <input type="hidden" name="start_date" value="2026-01-01">
+                <input type="hidden" name="end_date" value="2026-12-31">
+            </form>
+            <a href="#" onclick="document.getElementById('cashier_pdf_form').submit(); return false;" class="btn btn-secondary" style="width:100%;">
+                <i class="fa-solid fa-file-pdf"></i> Generate PDF Statement
+            </a>
+        </div>
+    </div>
+{% endblock %}

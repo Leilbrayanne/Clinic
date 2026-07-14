@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointments Directory - Doctor Workspace{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-top: 2rem;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .custom-table th, .custom-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table th {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .custom-table td {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+
+    .badge-status {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-scheduled { background: rgba(99,102,241,0.15); color: var(--secondary); border:1px solid rgba(99,102,241,0.25); }
+    .badge-completed { background: rgba(16,185,129,0.15); color: var(--success); border:1px solid rgba(16,185,129,0.25); }
+    .badge-cancelled { background: rgba(239,68,68,0.15); color: var(--danger); border:1px solid rgba(239,68,68,0.25); }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'dashboard_doctor' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Doctor Portal</a>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-regular fa-calendar-check" style="color:var(--primary);"></i> Appointment Directory</h1>
+        <p style="color:var(--text-secondary);">Listing all active scheduled consultations, medical checks, and treatments.</p>
+    </div>
+
+    <div class="table-container">
+        {% if appointments %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Consulting Doctor</th>
+                        <th>Scheduled Date</th>
+                        <th>Time Frame</th>
+                        <th>Intake Reason</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td style="font-weight:600;">{{ appt.patient.name }}</td>
+                            <td>Dr. {{ appt.doctor.name }}</td>
+                            <td>{{ appt.date|date:"F d, Y" }}</td>
+                            <td style="color:var(--secondary); font-weight:500;">
+                                <i class="fa-regular fa-clock"></i> {{ appt.start_time|time:"g:i A" }} - {{ appt.end_time|time:"g:i A" }}
+                            </td>
+                            <td>{{ appt.reason }}</td>
+                            <td>
+                                <span class="badge-status badge-{{ appt.status }}">
+                                    {{ appt.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                <i class="fa-regular fa-calendar-check" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No scheduled consultations matching current registry filters.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

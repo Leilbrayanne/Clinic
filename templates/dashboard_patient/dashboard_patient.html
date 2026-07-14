@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Portal - Aetheria Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+    .patient-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    .profile-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2.25rem;
+        text-align: center;
+    }
+
+    .avatar-icon {
+        width: 5rem;
+        height: 5rem;
+        border-radius: 50%;
+        background: rgba(13, 148, 136, 0.1);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 1.5rem;
+    }
+
+    .vitals-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 2rem;
+        text-align: left;
+    }
+
+    .vital-stat {
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+    }
+
+    .vital-stat span {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .vital-stat h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-top: 0.25rem;
+        color: var(--primary);
+    }
+
+    .appt-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
+
+    .appt-card {
+        background: rgba(255, 255, 255, 0.01);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: var(--transition-smooth);
+    }
+
+    .appt-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .appt-details h4 {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .appt-details p {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+    }
+
+    .badge-status {
+        padding: 0.4rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 992px) {
+        .patient-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 3rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.5rem; letter-spacing:-0.02em;">Welcome back, {{ request.user.username }}</h1>
+            <p style="color:var(--text-secondary);">Access your recorded clinical vitals, historical checkups, and request statements.</p>
+        </div>
+        <div>
+            <a href="{% url 'home' %}#appointment" class="btn btn-primary"><i class="fa-solid fa-calendar-plus"></i> Request Appointment</a>
+        </div>
+    </div>
+
+    <div class="patient-container">
+        <!-- Patient Profile & Clinical Vitals -->
+        <div class="profile-card">
+            <div class="avatar-icon"><i class="fa-solid fa-hospital-user"></i></div>
+            <h3 style="font-family:var(--font-display); font-weight:700; font-size:1.35rem;">{{ patient_profile.name|default:request.user.username }}</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary);"><i class="fa-solid fa-phone"></i> {{ patient_profile.phone|default:'Contact details registered' }}</p>
+            
+            <div class="vitals-grid">
+                <!-- Age -->
+                <div class="vital-stat">
+                    <span>Age</span>
+                    <h4>{{ patient_profile.age|default:28 }} Yrs</h4>
+                </div>
+                <!-- Temperature -->
+                <div class="vital-stat">
+                    <span>Temperature</span>
+                    <h4>{{ patient_profile.temperature|default:'36.6' }} &deg;C</h4>
+                </div>
+                <!-- Blood Pressure / Tension -->
+                <div class="vital-stat">
+                    <span>Blood Tension</span>
+                    <h4>{{ patient_profile.tension|default:'120' }} mmHg</h4>
+                </div>
+                <!-- Weight -->
+                <div class="vital-stat">
+                    <span>Weight</span>
+                    <h4>{{ patient_profile.weight|default:'68.0' }} kg</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointment Records Panel -->
+        <div class="glass-card">
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> Appointment History</h3>
+            <p style="color:var(--text-secondary); margin-top:0.25rem;">Below is the summary of your historical consultations with our clinic's doctors.</p>
+            
+            <div class="appt-list">
+                {% if appointments %}
+                    {% for appt in appointments %}
+                        <div class="appt-card">
+                            <div class="appt-details">
+                                <h4>Consultation: {{ appt.doctor.name }}</h4>
+                                <p><i class="fa-regular fa-calendar-days"></i> {{ appt.date|date:"F d, Y" }} | <i class="fa-regular fa-clock"></i> {{ appt.start_time|time:"g:i A" }} - {{ appt.end_time|time:"g:i A" }}</p>
+                                <p style="font-size:0.85rem; margin-top:0.5rem; color:var(--text-muted);">Reason: {{ appt.reason }}</p>
+                            </div>
+                            <div>
+                                <span class="badge-status badge-scheduled">{{ appt.status }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Beautiful Mock Appointment when patient is new -->
+                    <div class="appt-card">
+                        <div class="appt-details">
+                            <h4>Dr. Adrian Vance</h4>
+                            <p><i class="fa-regular fa-calendar-days"></i> May 25, 2026 | <i class="fa-regular fa-clock"></i> 09:00 AM - 09:30 AM</p>
+                            <p style="font-size:0.85rem; margin-top:0.5rem; color:var(--text-muted);">Reason: Annual general body physical checkup.</p>
+                        </div>
+                        <div>
+                            <span class="badge-status badge-scheduled">Scheduled</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

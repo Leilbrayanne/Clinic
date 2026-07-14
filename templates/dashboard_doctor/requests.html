@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Intake Inquiries - Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .requests-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .request-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2rem;
+        transition: var(--transition-smooth);
+        position: relative;
+    }
+
+    .request-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(13, 148, 136, 0.05);
+    }
+
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .request-meta {
+        display: flex;
+        gap: 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .request-meta span i {
+        color: var(--primary);
+        margin-right: 0.25rem;
+    }
+
+    .request-msg {
+        background: rgba(255, 255, 255, 0.01);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        padding: 1rem 1.25rem;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    .btn-action-dismiss {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+
+    .btn-action-dismiss:hover {
+        background: var(--danger);
+        color: white;
+        border-color: var(--danger);
+    }
+
+    .fade-out {
+        opacity: 0;
+        transform: scale(0.95);
+        transition: all 0.4s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'dashboard_doctor' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Doctor Portal</a>
+    </div>
+
+    <div style="margin-bottom: 3rem;">
+        <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-regular fa-envelope" style="color:var(--primary);"></i> Patient Intake Requests</h1>
+        <p style="color:var(--text-secondary);">Review and manage public consultation inquiries and website registration entries.</p>
+    </div>
+
+    <!-- INTAKE REQUESTS -->
+    <div class="requests-grid">
+        {% if contact_requests %}
+            {% for req in contact_requests %}
+                <div class="request-card" id="request-card-{{ req.id }}">
+                    <div class="request-header">
+                        <div>
+                            <h3 style="font-family:var(--font-display); font-weight:700; font-size:1.25rem; margin-bottom:0.25rem;">{{ req.fullname }}</h3>
+                            <span style="background:rgba(13,148,136,0.08); padding:0.25rem 0.5rem; border-radius:0.25rem; font-size:0.8rem; font-weight:600; color:var(--primary);">
+                                Service: {{ req.service }}
+                            </span>
+                        </div>
+                        <div>
+                            <button onclick="dismissRequest({{ req.id }})" class="btn-action-dismiss">
+                                <i class="fa-solid fa-circle-minus"></i> Dismiss Request
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="request-meta">
+                        <span><i class="fa-regular fa-envelope"></i> {{ req.email }}</span>
+                        <span><i class="fa-solid fa-phone"></i> {{ req.phone }}</span>
+                        <span><i class="fa-regular fa-calendar-days"></i> Preferred Date: {{ req.appointmentDate|date:"F d, Y" }}</span>
+                        <span><i class="fa-regular fa-clock"></i> Submitted: {{ req.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+
+                    <div class="request-msg">
+                        <strong style="display:block; font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem; text-transform:uppercase;">Message Context</strong>
+                        {{ req.message }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="glass-card" style="text-align:center; padding:4rem; color:var(--text-secondary);">
+                <i class="fa-regular fa-envelope-open" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No new public intake inquiries registered at this moment.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function dismissRequest(requestId) {
+            if (!confirm('Are you sure you want to dismiss and delete this intake request?')) {
+                return;
+            }
+            
+            const card = document.getElementById(`request-card-${requestId}`);
+            
+            // Perform AJAX delete request
+            fetch(`/delete_contact_request/${requestId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    card.classList.add('fade-out');
+                    setTimeout(() => {
+                        card.remove();
+                        // If no cards left, reload or show empty state
+                        if (document.querySelectorAll('.request-card').length === 0) {
+                            location.reload();
+                        }
+                    }, 400);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting request:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Doctors - Administrator Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .manager-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-bottom: 2rem;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .custom-table th, .custom-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table th {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .custom-table td {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+
+    .search-bar {
+        display: flex;
+        gap: 0.75rem;
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 0.6rem 1rem;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: white;
+    }
+
+    .badge-status {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-pending { background: rgba(245,158,11,0.15); color: var(--warning); border:1px solid rgba(245,158,11,0.2); }
+    .badge-approved { background: rgba(16,185,129,0.15); color: var(--success); border:1px solid rgba(16,185,129,0.2); }
+    .badge-rejected { background: rgba(239,68,68,0.15); color: var(--danger); border:1px solid rgba(239,68,68,0.2); }
+
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        padding: 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.9rem;
+        text-decoration: none;
+        color: var(--text-secondary);
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+
+    .btn-icon:hover {
+        color: white;
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .btn-delete:hover {
+        background: var(--danger);
+        border-color: var(--danger);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.25);
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'dashboard_manager' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Admin Dashboard</a>
+    </div>
+
+    <div class="manager-section-header">
+        <div>
+            <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-solid fa-user-doctor" style="color:var(--primary);"></i> Doctor Registry</h1>
+            <p style="color:var(--text-secondary);">Manage and audit specialized clinic medical doctor credentials.</p>
+        </div>
+        
+        <!-- Search -->
+        <form method="GET" action="{% url 'doctor_view' %}" class="search-bar">
+            <input type="text" name="search" placeholder="Search doctor by name..." value="{{ search_query }}" class="search-input">
+            <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+
+    <!-- DOCTORS LIST TABLE -->
+    <div class="table-container">
+        {% if doctors %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Doctor Name</th>
+                        <th>Specialization</th>
+                        <th>Experience</th>
+                        <th>Email Address</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td style="font-weight:600;">Dr. {{ doctor.name }}</td>
+                            <td><span style="background:rgba(13,148,136,0.08); padding:0.25rem 0.5rem; border-radius:0.25rem; font-size:0.85rem; font-weight:600; color:var(--primary);">{{ doctor.specialization|default:'General Practitioner' }}</span></td>
+                            <td>{{ doctor.experience_years }} Years</td>
+                            <td>{{ doctor.email }}</td>
+                            <td>
+                                <span class="badge-status badge-{{ doctor.approval_status }}">
+                                    {{ doctor.get_approval_status_display }}
+                                </span>
+                            </td>
+                            <td style="text-align:right;">
+                                <div class="action-btns" style="justify-content: flex-end;">
+                                    <!-- Details -->
+                                    <a href="{% url 'details_doctor' id=doctor.id %}" class="btn-icon" title="View profile"><i class="fa-solid fa-circle-info"></i></a>
+                                    <!-- Update -->
+                                    <a href="{% url 'update_doctor' id=doctor.id %}" class="btn-icon" title="Edit specialization"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    <!-- Delete -->
+                                    <form method="POST" action="{% url 'doctor_view' %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete Dr. {{ doctor.name }}?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="del_doctor" value="{{ doctor.id }}">
+                                        <button type="submit" name="deletedoctor" class="btn-icon btn-delete" title="Remove doctor"><i class="fa-solid fa-trash-can"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                <i class="fa-solid fa-user-doctor" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No registered doctors found. Register a new doctor profile using the intake form below.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- REGISTER NEW DOCTOR FORM -->
+    <div class="modal-overlay">
+        <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:1.5rem;"><i class="fa-solid fa-user-plus" style="color:var(--primary);"></i> Register New Medical Doctor</h3>
+        
+        <form method="POST" action="{% url 'doctor_view' %}">
+            {% csrf_token %}
+            <input type="hidden" name="adddoctor" value="true">
+            
+            <div class="form-grid">
+                <!-- Name -->
+                <div class="form-group">
+                    <label for="id_name">Full Name / Username</label>
+                    <input type="text" name="name" id="id_name" class="form-control" placeholder="Dr. Clara Oswald" required value="{{ form.name.value|default:'' }}">
+                </div>
+                
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="id_password">Account Password</label>
+                    <input type="password" name="password" id="id_password" class="form-control" placeholder="Choose secure password" required>
+                </div>
+                
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="id_email">Email Address</label>
+                    <input type="email" name="email" id="id_email" class="form-control" placeholder="clara@aetheria.com" required value="{{ form.email.value|default:'' }}">
+                </div>
+                
+                <!-- Phone -->
+                <div class="form-group">
+                    <label for="id_phone">Phone Number</label>
+                    <input type="text" name="phone" id="id_phone" class="form-control" placeholder="+1 (555) 012-3456" required value="{{ form.phone.value|default:'' }}">
+                </div>
+
+                <!-- Specialization -->
+                <div class="form-group">
+                    <label for="id_specialization">Medical Specialization</label>
+                    <select name="specialization" id="id_specialization" class="form-control" required>
+                        <option value="" selected disabled>Select Specialization</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="General Practitioner">General Practitioner</option>
+                        <option value="Diagnostics Lab">Diagnostics Lab</option>
+                        <option value="Neurology">Neurology</option>
+                    </select>
+                </div>
+
+                <!-- Experience Years -->
+                <div class="form-group">
+                    <label for="id_experience_years">Years of Experience</label>
+                    <input type="number" name="experience_years" id="id_experience_years" class="form-control" placeholder="8" min="0" required value="{{ form.experience_years.value|default:0 }}">
+                </div>
+
+                <!-- Approval Status -->
+                <div class="form-group">
+                    <label for="id_approval_status">System Approval Status</label>
+                    <select name="approval_status" id="id_approval_status" class="form-control" required>
+                        <option value="approved" selected>Approved (Immediate Access)</option>
+                        <option value="pending">Pending Review</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <!-- Gender -->
+                <div class="form-group">
+                    <label for="id_gender">Gender</label>
+                    <select name="gender" id="id_gender" class="form-control">
+                        <option value="" selected disabled>Select Gender</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top:1.5rem; padding: 0.75rem 2rem;">
+                <i class="fa-solid fa-paper-plane"></i> Save and Register Doctor
+            </button>
+        </form>
+    </div>
+{% endblock %}

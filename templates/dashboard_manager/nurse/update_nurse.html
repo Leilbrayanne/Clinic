@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Nurse Details - Administrator Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .editor-card {
+        max-width: 700px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 3rem 2.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem; max-width:700px; margin-left:auto; margin-right:auto;">
+        <a href="{% url 'nurse_view' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Nurse Registry</a>
+    </div>
+
+    <div class="editor-card">
+        <h2 style="font-family:var(--font-display); font-size:1.75rem; font-weight:700; margin-bottom:0.5rem;"><i class="fa-solid fa-user-pen" style="color:var(--primary);"></i> Edit Nurse Profile</h2>
+        <p style="color:var(--text-secondary); margin-bottom:2rem;">Modify details and update clinic credentials status for <strong>Nurse {{ nurse_instance.name }}</strong>.</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <!-- Name -->
+                <div class="form-group">
+                    <label for="id_name">Full Name / Username</label>
+                    <input type="text" name="name" id="id_name" class="form-control" required value="{{ nurse_instance.name }}">
+                </div>
+                
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="id_email">Email Address</label>
+                    <input type="email" name="email" id="id_email" class="form-control" required value="{{ nurse_instance.email }}">
+                </div>
+                
+                <!-- Phone -->
+                <div class="form-group">
+                    <label for="id_phone">Phone Number</label>
+                    <input type="text" name="phone" id="id_phone" class="form-control" required value="{{ nurse_instance.phone }}">
+                </div>
+
+                <!-- Approval Status -->
+                <div class="form-group">
+                    <label for="id_approval_status">Authorization Status</label>
+                    <select name="approval_status" id="id_approval_status" class="form-control" required>
+                        <option value="pending" {% if nurse_instance.approval_status == 'pending' %}selected{% endif %}>Pending Approval</option>
+                        <option value="approved" {% if nurse_instance.approval_status == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="rejected" {% if nurse_instance.approval_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+
+                <!-- Gender -->
+                <div class="form-group">
+                    <label for="id_gender">Gender</label>
+                    <select name="gender" id="id_gender" class="form-control">
+                        <option value="" {% if not nurse_instance.gender %}selected{% endif %} disabled>Select Gender</option>
+                        <option value="M" {% if nurse_instance.gender == 'M' %}selected{% endif %}>Male</option>
+                        <option value="F" {% if nurse_instance.gender == 'F' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+                
+                <!-- Address -->
+                <div class="form-group">
+                    <label for="id_address">Residential Address</label>
+                    <input type="text" name="address" id="id_address" class="form-control" placeholder="123 Clinical Way" value="{{ nurse_instance.address|default:'' }}">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:1.25rem; margin-top:2rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                    <i class="fa-solid fa-circle-check"></i> Save Changes
+                </button>
+                <a href="{% url 'nurse_view' %}" class="btn btn-secondary" style="padding: 0.75rem 2rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

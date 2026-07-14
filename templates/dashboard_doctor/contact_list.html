@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Inquiries - Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-top: 2rem;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .custom-table th, .custom-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table th {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .custom-table td {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'dashboard_doctor' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Doctor Portal</a>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-solid fa-list" style="color:var(--primary);"></i> Contact Registries</h1>
+        <p style="color:var(--text-secondary);">General listing and details audit log of public contact inquiries.</p>
+    </div>
+
+    <div class="table-container">
+        {% if data %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Sender Name</th>
+                        <th>Service Category</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Preferred Date</th>
+                        <th>Short Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in data %}
+                        <tr>
+                            <td style="font-weight:600;">{{ req.fullname }}</td>
+                            <td><span style="background:rgba(13,148,136,0.08); padding:0.25rem 0.5rem; border-radius:0.25rem; font-size:0.85rem; font-weight:600; color:var(--primary);">{{ req.service }}</span></td>
+                            <td>{{ req.email }}</td>
+                            <td>{{ req.phone }}</td>
+                            <td>{{ req.appointmentDate }}</td>
+                            <td style="color:var(--text-secondary); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ req.message }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                <i class="fa-solid fa-list" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No historical contact logs found in the register.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

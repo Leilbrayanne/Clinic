@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Record Vitals – {{ patient.name }} – Aetheria{% endblock %}
+
+{% block extra_css %}
+<style>
+    .vitals-form-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2.5rem;
+        max-width: 680px;
+        margin: 0 auto;
+    }
+    .section-subtitle {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 0.5rem;
+        margin: 1.75rem 0 1rem;
+    }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.4rem;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        background: rgba(255,255,255,0.03);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+    }
+    .vitals-grid-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'dashboard_nurse' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;">
+        <i class="fa-solid fa-arrow-left-long"></i> Back to Nurse Workspace
+    </a>
+</div>
+
+<div class="vitals-form-card">
+    <h1 style="font-family:var(--font-display); font-weight:800; font-size:2rem; margin-bottom:0.25rem;">
+        <i class="fa-solid fa-heart-pulse" style="color:var(--primary);"></i> Record Vitals
+    </h1>
+    <p style="color:var(--text-secondary);">Patient: <strong style="color:var(--text-primary);">{{ patient.name }}</strong>
+        &nbsp;|&nbsp; Reason: {{ patient.reason }}
+        &nbsp;|&nbsp; Check-in: {{ patient.created_at|date:"F d, Y g:i A" }}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="section-subtitle">Triage Vitals Measurement</div>
+        <div class="vitals-grid-form">
+            <div class="form-group">
+                <label>Weight (kg)</label>
+                {{ form.weight }}
+            </div>
+            <div class="form-group">
+                <label>Height (cm)</label>
+                {{ form.height }}
+            </div>
+            <div class="form-group">
+                <label>Temperature (°C)</label>
+                {{ form.temperature }}
+            </div>
+            <div class="form-group">
+                <label>Blood Pressure / Tension (mmHg)</label>
+                {{ form.tension }}
+            </div>
+            <div class="form-group">
+                <label>Age (years)</label>
+                {{ form.age }}
+            </div>
+        </div>
+
+        {% if form.errors %}
+        <div style="color:var(--danger); font-size:0.88rem; margin-bottom:1rem;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            Please correct the errors above before submitting.
+        </div>
+        {% endif %}
+
+        <div style="display:flex; gap:1rem; margin-top:2rem;">
+            <button type="submit" class="btn btn-primary" style="padding:0.75rem 2rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Vitals
+            </button>
+            <a href="{% url 'dashboard_nurse' %}" class="btn btn-secondary" style="padding:0.75rem 2rem;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

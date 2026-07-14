@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% load user_roles %}
+     <title>{% block title %}Aetheria - Advanced Clinic Management{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Slate Dark Theme Variables (Default) */
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --primary-glow: rgba(13, 148, 136, 0.3);
+            
+            --secondary: #6366f1;
+            --secondary-hover: #4f46e5;
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --glow-color-1: rgba(13, 148, 136, 0.15);
+            --glow-color-2: rgba(99, 102, 241, 0.12);
+        }
+
+        /* Clinical Light Theme Variables Override */
+        html[data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(15, 23, 42, 0.08);
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --primary-glow: rgba(15, 118, 110, 0.25);
+            
+            --secondary: #4f46e5;
+            --secondary-hover: #3730a3;
+            
+            --glow-color-1: rgba(15, 118, 110, 0.06);
+            --glow-color-2: rgba(79, 70, 229, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, var(--glow-color-1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, var(--glow-color-2) 0%, transparent 40%);
+            background-attachment: fixed;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Glassmorphism Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.75rem;
+        }
+
+        .logo-text span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #0f766e);
+            color: white;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 148, 136, 0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-logout:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1400px;
+            margin: 2.5rem auto;
+            padding: 0 2rem;
+            min-height: calc(100vh - 220px);
+        }
+
+        /* Card Container */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Message Notifications */
+        .messages-container {
+            max-width: 800px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+        }
+
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+            backdrop-filter: blur(8px);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .alert-close {
+            margin-left: auto;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: var(--transition-smooth);
+        }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+        /* Footer styling */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 5rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo span {
+            color: var(--primary);
+        }
+
+        .footer-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            max-width: 320px;
+        }
+
+        .footer-links-col h4 {
+            font-family: var(--font-display);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-links-col ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-links-col a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-links-col a:hover {
+            color: var(--primary);
+            padding-left: 4px;
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .social-link:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Dynamic Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo-section">
+                <a href="{% url 'home' %}">
+                    <i class="fa-solid fa-house-chimney-medical logo-icon"></i>
+                    <span class="logo-text">Aetheria<span>.</span></span>
+                </a>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}" class="nav-link {% if request.path == '/' or request.path == '/home/' %}active{% endif %}" data-trn-key="nav_home">Home</a></li>
+                <li><a href="{% url 'home' %}#services" class="nav-link" data-trn-key="nav_services">Services</a></li>
+                <li><a href="{% url 'home' %}#appointment" class="nav-link" data-trn-key="nav_book">Book Appointment</a></li>
+            </ul>
+            
+            <div class="nav-actions">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="btn btn-secondary" style="padding: 0.6rem 0.8rem; font-size: 0.95rem; border-radius: 0.5rem;" title="Toggle Light/Dark Theme">
+                    <i class="fa-solid fa-sun" id="theme-toggle-icon"></i>
+                </button>
+                
+                <!-- Language Toggle Button -->
+                <button id="lang-toggle" class="btn btn-secondary" style="padding: 0.6rem 0.8rem; font-weight: 700; font-size: 0.9rem; border-radius: 0.5rem;" title="Switch Language / Changer de langue">
+                    EN
+                </button>
+
+                {% if request.user.is_authenticated %}
+                    {% if request.user|has_role:'manager' %}
+                        <a href="{% url 'dashboard_manager' %}" class="btn btn-secondary"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                    {% elif request.user|has_role:'doctor' %}
+                        <a href="{% url 'dashboard_doctor' %}" class="btn btn-secondary"><i class="fa-solid fa-user-doctor"></i> Dashboard</a>
+                    {% elif request.user|has_role:'nurse' %}
+                        <a href="{% url 'dashboard_nurse' %}" class="btn btn-secondary"><i class="fa-solid fa-user-nurse"></i> Dashboard</a>
+                    {% elif request.user|has_role:'cashier' %}
+                        <a href="{% url 'dashboard_cashier' %}" class="btn btn-secondary"><i class="fa-solid fa-cash-register"></i> Dashboard</a>
+                    {% elif request.user|has_role:'patient' %}
+                        <a href="{% url 'dashboard_patient' %}" class="btn btn-secondary"><i class="fa-solid fa-hospital-user"></i> Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'home' %}" class="btn btn-secondary"><i class="fa-solid fa-circle-user"></i> Portal</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="btn btn-logout" data-trn-key="nav_logout"><i class="fa-solid fa-right-from-bracket"></i> Log Out</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary" data-trn-key="nav_login"><i class="fa-solid fa-lock"></i> Portal Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Message Alerts Notifications -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {% if message.tags == 'success' %}
+                <i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'error' %}
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}
+                <i class="fa-solid fa-circle-info"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+            <i class="fa-solid fa-xmark alert-close" onclick="this.parentElement.remove()"></i>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Block -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">Aetheria<span>.</span></div>
+                <p class="footer-desc" data-trn-key="footer_desc">State-of-the-art clinic management delivering high-precision healthcare coordination and automated patient processing workflows.</p>
+            </div>
+            
+            <div class="footer-links-col">
+                <h4 data-trn-key="footer_nav">Navigation</h4>
+                <ul>
+                    <li><a href="{% url 'home' %}" data-trn-key="nav_home">Home Landing</a></li>
+                    <li><a href="{% url 'home' %}#services" data-trn-key="nav_services">Our Services</a></li>
+                    <li><a href="{% url 'home' %}#appointment" data-trn-key="nav_book">Request Appointment</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-links-col">
+                <h4 data-trn-key="footer_portals">Clinic Portals</h4>
+                <ul>
+                    {% if not request.user.is_authenticated %}
+                        <li><a href="{% url 'login' %}" data-trn-key="nav_login">Staff & Patient Login</a></li>
+                    {% else %}
+                        <li><a href="{% url 'logout' %}" data-trn-key="nav_logout">Log Out Account</a></li>
+                    {% endif %}
+                    <li><a href="/admin/">Django Admin Panel</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div data-trn-key="footer_copy">&copy; 2026 Aetheria Clinical Inc. All rights reserved. Precision Medical Orchestration.</div>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fa-brands fa-linkedin"></i></a>
+                <a href="#" class="social-link"><i class="fa-brands fa-github"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Translation Dictionary -->
+    <script>
+        const translationDict = {
+            'en': {
+                'nav_home': 'Home',
+                'nav_services': 'Services',
+                'nav_book': 'Book Appointment',
+                'nav_login': 'Portal Login',
+                'nav_logout': 'Log Out',
+                'footer_desc': 'State-of-the-art clinic management delivering high-precision healthcare coordination and automated patient processing workflows.',
+                'footer_nav': 'Navigation',
+                'footer_portals': 'Clinic Portals',
+                'footer_copy': '© 2026 Aetheria Clinical Inc. All rights reserved. Precision Medical Orchestration.',
+                // Homepage elements
+                'hero_badge': 'High-End Coordinate Medical Platform',
+                'hero_title': 'Next-Gen Clinical Healthcare, Reimagined.',
+                'hero_desc': 'Aetheria brings clinical excellence together with precision orchestration. Schedule consultations, manage patient details, and coordinate healthcare seamlessly.',
+                'hero_cta_book': 'Book Consultation',
+                'hero_cta_services': 'Explore Services',
+                'uptime_title': 'System Uptime',
+                'uptime_desc': 'Real-time server health monitoring',
+                'patients_title': 'Registered Patients',
+                'services_title': 'Our Clinical Services',
+                'services_desc': 'Experience specialized precision diagnostics and dedicated primary healthcare workflows curated by exceptional clinical professionals.',
+                'service_cardio_title': 'Cardiology',
+                'service_cardio_desc': 'Complete cardiovascular diagnostics, arrhythmia tracking, and personalized heart health recovery coordination.',
+                'service_peds_title': 'Pediatrics',
+                'service_peds_desc': 'Dedicated child care, developmental screening, immunization management, and child welfare consultation.',
+                'service_med_title': 'General Medicine',
+                'service_med_desc': 'Primary health assessments, annual physical screenings, preventive medicine, and chronic disease supervision.',
+                'service_diag_title': 'Advanced Diagnostics',
+                'service_diag_desc': 'State-of-the-art pathology, fast laboratory analyses, digital radiology, and rapid diagnostic workflows.',
+                'appt_title': 'Request an Appointment & Coordinate Care',
+                'appt_desc': 'Submit your preferred date and contact details. Our administrative coordinators will verify your information and schedule your consultation with the requested specialist.',
+                'feature_onboard_title': 'Fast Patient Onboarding',
+                'feature_onboard_desc': 'Our cashiers and staff register your patient profile instantly, minimizing administrative friction.',
+                'feature_vitals_title': 'Nurse Clinical Vitals',
+                'feature_vitals_desc': 'Nurses record preliminary patient metrics (weight, height, temperature, tension) for immediate doctor reference.',
+                'feature_realtime_title': 'Real-Time Appointment Tracking',
+                'feature_realtime_desc': 'Doctors access your clinical files instantly from their secure portal for high-precision treatment.',
+                'form_title': 'Appointment Intake',
+                'form_submit': 'Submit Appointment Request'
+            },
+            'fr': {
+                'nav_home': 'Accueil',
+                'nav_services': 'Services',
+                'nav_book': 'Prendre Rendez-vous',
+                'nav_login': 'Connexion Portail',
+                'nav_logout': 'Se Déconnecter',
+                'footer_desc': 'Gestion clinique de pointe offrant une coordination des soins de santé de haute précision et des flux de travail automatisés pour les patients.',
+                'footer_nav': 'Navigation',
+                'footer_portals': 'Portails Cliniques',
+                'footer_copy': '© 2026 Aetheria Clinical Inc. Tous droits réservés. Orchestration Médicale de Précision.',
+                // Homepage elements
+                'hero_badge': 'Plateforme Médicale Coordonnée Haut de Gamme',
+                'hero_title': 'Soins de Santé Cliniques de Nouvelle Génération.',
+                'hero_desc': 'Aetheria associe l\'excellence clinique à une orchestration de précision. Planifiez des consultations, gérez les dossiers des patients et coordonnez les soins de santé en toute transparence.',
+                'hero_cta_book': 'Prendre Rendez-vous',
+                'hero_cta_services': 'Découvrir les Services',
+                'uptime_title': 'Disponibilité Système',
+                'uptime_desc': 'Surveillance en temps réel de la santé du serveur',
+                'patients_title': 'Patients Enregistrés',
+                'services_title': 'Nos Services Cliniques',
+                'services_desc': 'Découvrez des diagnostics de précision spécialisés et des flux de soins de santé primaires dédiés, gérés par des professionnels cliniques exceptionnels.',
+                'service_cardio_title': 'Cardiologie',
+                'service_cardio_desc': 'Diagnostics cardiovasculaires complets, suivi de l\'arythmie et coordination personnalisée de la récupération de la santé cardiaque.',
+                'service_peds_title': 'Pédiatrie',
+                'service_peds_desc': 'Soins infantiles dédiés, dépistage du développement, gestion de l\'immunisation et consultation pour le bien-être de l\'enfant.',
+                'service_med_title': 'Médecine Générale',
+                'service_med_desc': 'Évaluations de santé primaires, bilans physiques annuels, médecine préventive et supervision des maladies chroniques.',
+                'service_diag_title': 'Diagnostics Avancés',
+                'service_diag_desc': 'Pathologie de pointe, analyse rapide en laboratoire sanguin, radiologie numérique et flux de diagnostic rapides.',
+                'appt_title': 'Prendre un Rendez-vous & Coordonner les Soins',
+                'appt_desc': 'Soumettez vos coordonnées et la date souhaitée. Nos coordinateurs administratifs vérifieront vos informations et planifieront votre consultation avec le spécialiste demandé.',
+                'feature_onboard_title': 'Intégration Rapide des Patients',
+                'feature_onboard_desc': 'Nos caissiers et notre personnel enregistrent votre profil patient instantanément, minimisant ainsi les frictions administratives.',
+                'feature_vitals_title': 'Signes Vitaux Cliniques de l\'Infirmier',
+                'feature_vitals_desc': 'Les infirmiers enregistrent les mesures préliminaires du patient (poids, taille, température, tension) pour référence immédiate du médecin.',
+                'feature_realtime_title': 'Suivi des Rendez-vous en Temps Réel',
+                'feature_realtime_desc': 'Les médecins accèdent instantanément à vos dossiers cliniques depuis leur portail sécurisé pour un traitement de haute précision.',
+                'form_title': 'Demande de Consultation',
+                'form_submit': 'Soumettre la Demande'
+            }
+        };
+
+        // Theme switching engine
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-toggle-icon');
+        
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.className = 'fa-solid fa-sun';
+                themeToggle.title = 'Switch to Light Mode';
+            } else {
+                themeIcon.className = 'fa-solid fa-moon';
+                themeToggle.title = 'Switch to Dark Mode';
+            }
+        }
+
+        // Language switching engine
+        const langToggle = document.getElementById('lang-toggle');
+        let currentLang = localStorage.getItem('lang') || 'en';
+        setLanguage(currentLang);
+
+        langToggle.addEventListener('click', () => {
+            const newLang = currentLang === 'en' ? 'fr' : 'en';
+            setLanguage(newLang);
+            localStorage.setItem('lang', newLang);
+        });
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            langToggle.innerText = lang.toUpperCase();
+            
+            document.querySelectorAll('[data-trn-key]').forEach(el => {
+                const key = el.getAttribute('data-trn-key');
+                if (translationDict[lang] && translationDict[lang][key]) {
+                    el.innerText = translationDict[lang][key];
+                }
+            });
+        }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

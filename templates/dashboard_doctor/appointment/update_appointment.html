@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Appointment - Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .editor-card {
+        max-width: 700px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 3rem 2.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem; max-width:700px; margin-left:auto; margin-right:auto;">
+        <a href="{% url 'appointment_view' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Appointments</a>
+    </div>
+
+    <div class="editor-card">
+        <h2 style="font-family:var(--font-display); font-size:1.75rem; font-weight:700; margin-bottom:0.5rem;"><i class="fa-regular fa-calendar-check" style="color:var(--primary);"></i> Update Consultation Details</h2>
+        <p style="color:var(--text-secondary); margin-bottom:2rem;">Modify schedules, statuses, and logs for appointment with patient <strong>{{ appointment_instance.patient.name }}</strong>.</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <!-- Doctor Selection -->
+                <div class="form-group">
+                    <label for="id_doctor">Assigned Doctor</label>
+                    <select name="doctor" id="id_doctor" class="form-control" required>
+                        {% for choice in form.doctor.field.choices %}
+                            <option value="{{ choice.0 }}" {% if choice.0 == appointment_instance.doctor.id %}selected{% endif %}>{{ choice.1 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Patient Selection -->
+                <div class="form-group">
+                    <label for="id_patient">Assigned Patient</label>
+                    <select name="patient" id="id_patient" class="form-control" required>
+                        {% for choice in form.patient.field.choices %}
+                            <option value="{{ choice.0 }}" {% if choice.0 == appointment_instance.patient.id %}selected{% endif %}>{{ choice.1 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Date -->
+                <div class="form-group">
+                    <label for="id_date">Date of Consultation</label>
+                    <input type="date" name="date" id="id_date" class="form-control" required value="{{ appointment_instance.date|date:'Y-m-d' }}">
+                </div>
+
+                <!-- Start Time -->
+                <div class="form-group">
+                    <label for="id_start_time">Start Time</label>
+                    <input type="time" name="start_time" id="id_start_time" class="form-control" required value="{{ appointment_instance.start_time|time:'H:i' }}">
+                </div>
+
+                <!-- End Time -->
+                <div class="form-group">
+                    <label for="id_end_time">End Time</label>
+                    <input type="time" name="end_time" id="id_end_time" class="form-control" required value="{{ appointment_instance.end_time|time:'H:i' }}">
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label for="id_status">Status</label>
+                    <select name="status" id="id_status" class="form-control" required>
+                        <option value="scheduled" {% if appointment_instance.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                        <option value="completed" {% if appointment_instance.status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if appointment_instance.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+
+                <!-- Reason -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="id_reason">Intake Treatment Reason</label>
+                    <input type="text" name="reason" id="id_reason" class="form-control" required value="{{ appointment_instance.reason }}">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:1.25rem; margin-top:2rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                    <i class="fa-solid fa-circle-check"></i> Save Changes
+                </button>
+                 <a href="{% url 'appointment_view' %}" class="btn btn-secondary" style="padding: 0.75rem 2rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

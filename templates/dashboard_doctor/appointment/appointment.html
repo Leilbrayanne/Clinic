@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Appointments - Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .manager-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-bottom: 2rem;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .custom-table th, .custom-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table th {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .custom-table td {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+
+    .search-bar {
+        display: flex;
+        gap: 0.75rem;
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 0.6rem 1rem;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: white;
+    }
+
+    .badge-status {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-scheduled { background: rgba(99,102,241,0.15); color: var(--secondary); border:1px solid rgba(99,102,241,0.2); }
+    .badge-completed { background: rgba(16,185,129,0.15); color: var(--success); border:1px solid rgba(16,185,129,0.2); }
+    .badge-cancelled { background: rgba(239,68,68,0.15); color: var(--danger); border:1px solid rgba(239,68,68,0.2); }
+
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        padding: 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.9rem;
+        text-decoration: none;
+        color: var(--text-secondary);
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+
+    .btn-icon:hover {
+        color: white;
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .btn-delete:hover {
+        background: var(--danger);
+        border-color: var(--danger);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2.5rem;
+        margin-top: 2rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.25);
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'dashboard_doctor' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Doctor Portal</a>
+    </div>
+
+    <div class="manager-section-header">
+        <div>
+            <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-regular fa-calendar-check" style="color:var(--primary);"></i> Appointment Registry</h1>
+            <p style="color:var(--text-secondary);">Manage patient consultation dates, times, and schedules.</p>
+        </div>
+        
+        <!-- Search -->
+        <form method="GET" action="{% url 'appointment_view' %}" class="search-bar">
+            <input type="text" name="search" placeholder="Search appointments..." value="{{ search_query|default:'' }}" class="search-input">
+            <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+
+    <!-- APPOINTMENT LIST TABLE -->
+    <div class="table-container">
+        {% if appointments %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Date</th>
+                        <th>Time Interval</th>
+                        <th>Consultation Reason</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td style="font-weight:600;">{{ appt.patient.name }}</td>
+                            <td>{{ appt.date|date:"F d, Y" }}</td>
+                            <td style="color:var(--secondary); font-weight:500;">
+                                <i class="fa-regular fa-clock"></i> {{ appt.start_time|time:"g:i A" }} - {{ appt.end_time|time:"g:i A" }}
+                            </td>
+                            <td>{{ appt.reason }}</td>
+                            <td>
+                                <span class="badge-status badge-{{ appt.status }}">
+                                    {{ appt.get_status_display }}
+                                </span>
+                            </td>
+                            <td style="text-align:right;">
+                                <div class="action-btns" style="justify-content: flex-end;">
+                                    <!-- Details -->
+                                     <a href="{% url 'appointment_details' id=appt.id %}" class="btn-icon" title="View details"><i class="fa-solid fa-circle-info"></i></a>
+                                    <!-- Update -->
+                                     <a href="{% url 'update_appointment' id=appt.id %}" class="btn-icon" title="Edit status"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    <!-- Delete -->
+                                    <form method="POST" action="{% url 'appointment_view' %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this appointment?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="del_appointment" value="{{ appt.id }}">
+                                        <button type="submit" name="deleteappointment" class="btn-icon btn-delete" title="Cancel/Remove"><i class="fa-solid fa-trash-can"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                <i class="fa-regular fa-calendar-check" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No appointments found in the register. Schedule one below.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- SCHEDULE NEW APPOINTMENT FORM -->
+    <div class="modal-overlay">
+        <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:1.5rem;"><i class="fa-solid fa-calendar-plus" style="color:var(--primary);"></i> Schedule New Patient Consultation</h3>
+        
+        <form method="POST" action="{% url 'appointment_view' %}">
+            {% csrf_token %}
+            <input type="hidden" name="addappointment" value="true">
+            
+            <div class="form-grid">
+                <!-- Doctor Selection -->
+                <div class="form-group">
+                    <label for="id_doctor">Assigned Physician</label>
+                    <select name="doctor" id="id_doctor" class="form-control" required>
+                        {% for choice in form.doctor.field.choices %}
+                            <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Patient Selection -->
+                <div class="form-group">
+                    <label for="id_patient">Select Patient</label>
+                    <select name="patient" id="id_patient" class="form-control" required>
+                        {% for choice in form.patient.field.choices %}
+                            <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Date -->
+                <div class="form-group">
+                    <label for="id_date">Date of Consultation</label>
+                    <input type="date" name="date" id="id_date" class="form-control" required>
+                </div>
+
+                <!-- Start Time -->
+                <div class="form-group">
+                    <label for="id_start_time">Start Time</label>
+                    <input type="time" name="start_time" id="id_start_time" class="form-control" required>
+                </div>
+
+                <!-- End Time -->
+                <div class="form-group">
+                    <label for="id_end_time">End Time</label>
+                    <input type="time" name="end_time" id="id_end_time" class="form-control" required>
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label for="id_status">Status</label>
+                    <select name="status" id="id_status" class="form-control" required>
+                        <option value="scheduled" selected>Scheduled</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <!-- Reason -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="id_reason">Primary Treatment Reason / Symptoms</label>
+                    <input type="text" name="reason" id="id_reason" class="form-control" placeholder="Brief treatment reason" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top:1.5rem; padding: 0.75rem 2rem;">
+                <i class="fa-solid fa-paper-plane"></i> Save and Schedule Appointment
+            </button>
+        </form>
+    </div>
+{% endblock %}

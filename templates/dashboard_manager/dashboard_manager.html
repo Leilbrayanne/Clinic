@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Control Panel - Aetheria{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        transition: var(--transition-smooth);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+    }
+
+    .stat-icon {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        background: rgba(13, 148, 136, 0.1);
+        color: var(--primary);
+    }
+
+    .stat-info h3 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .stat-info p {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+    }
+
+    .panel-section {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .action-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        font-weight: 500;
+        transition: var(--transition-smooth);
+    }
+
+    .action-item:hover {
+        background: rgba(13, 148, 136, 0.05);
+        border-color: var(--primary);
+        padding-left: 1.5rem;
+    }
+
+    .action-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .action-label i {
+        color: var(--primary);
+    }
+
+    .staff-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .staff-table th, .staff-table td {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .staff-table th {
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+    }
+
+    .staff-table td {
+        font-size: 0.9rem;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-approved {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .badge-pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    @media (max-width: 992px) {
+        .panel-section {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.5rem; letter-spacing:-0.02em;">Admin Control Center</h1>
+            <p style="color:var(--text-secondary);">Manage medical staff, patient accounts, system configurations, and clinic metrics.</p>
+        </div>
+        <div>
+            <a href="{% url 'manager_generate_user_report' %}" class="btn btn-primary"><i class="fa-solid fa-file-pdf"></i> Generate System PDF Report</a>
+        </div>
+    </div>
+
+    <!-- STATS CARDS GRID -->
+    <div class="admin-grid">
+        <!-- Doctors -->
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-user-doctor"></i></div>
+            <div class="stat-info">
+                <p>Doctors</p>
+                <h3>{{ doctor_count }}</h3>
+            </div>
+        </div>
+        <!-- Nurses -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--secondary); background:rgba(99,102,241,0.1);"><i class="fa-solid fa-user-nurse"></i></div>
+            <div class="stat-info">
+                <p>Nurses</p>
+                <h3>{{ nurse_count }}</h3>
+            </div>
+        </div>
+        <!-- Cashiers -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--warning); background:rgba(245,158,11,0.1);"><i class="fa-solid fa-cash-register"></i></div>
+            <div class="stat-info">
+                <p>Cashiers</p>
+                <h3>{{ cashier_count }}</h3>
+            </div>
+        </div>
+        <!-- Patients -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--success); background:rgba(16,185,129,0.1);"><i class="fa-solid fa-hospital-user"></i></div>
+            <div class="stat-info">
+                <p>Patients</p>
+                <h3>{{ patient_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- TWO COLUMN PANELS -->
+    <div class="panel-section">
+        <!-- Main Staff & Operations Panel -->
+        <div class="glass-card">
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:1.5rem;"><i class="fa-solid fa-users-gear" style="color:var(--primary);"></i> Staff Overview</h3>
+            <p style="color:var(--text-secondary); margin-bottom:1.5rem;">Below is the summary of clinical and financial staff profiles. Use the quick actions panel to add or edit profiles.</p>
+            
+            <table class="staff-table">
+                <thead>
+                    <tr>
+                        <th>Staff Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Contact Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dr. Adrian Vance</td>
+                        <td>Doctor (Chief)</td>
+                        <td><span class="badge badge-approved">Approved</span></td>
+                        <td>adrian.vance@aetheria.com</td>
+                    </tr>
+                    <tr>
+                        <td>Nurse Sarah Jenkins</td>
+                        <td>Nurse (Vitals)</td>
+                        <td><span class="badge badge-approved">Approved</span></td>
+                        <td>sarah.j@aetheria.com</td>
+                    </tr>
+                    <tr>
+                        <td>Cashier Mark Davis</td>
+                        <td>Cashier (Billing)</td>
+                        <td><span class="badge badge-approved">Approved</span></td>
+                        <td>mark.davis@aetheria.com</td>
+                    </tr>
+                    <tr>
+                        <td>Dr. Clara Oswald</td>
+                        <td>Doctor (Neurology)</td>
+                        <td><span class="badge badge-pending">Pending Approval</span></td>
+                        <td>clara.oswald@gmail.com</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Quick Administration Actions Panel -->
+        <div class="quick-actions">
+            <h3 style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;"><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Quick Actions</h3>
+            
+            <!-- Cashier Action -->
+            <a href="{% url 'cashier_view' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-cash-register"></i> Cashier Management</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+
+            <!-- Doctor Action -->
+            <a href="{% url 'doctor_view' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-user-doctor"></i> Doctor Management</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+
+            <!-- Nurse Action -->
+            <a href="{% url 'nurse_view' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-user-nurse"></i> Nurse Management</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+
+            <!-- Patient Action (Mapped in Cashier/Doctor) -->
+            <a href="{% url 'contact_list' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-envelope"></i> Contact Requests</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- PHARMACY & CLINICAL STOCK MANAGER -->
+    <div class="glass-card" style="margin-top: 3rem; margin-bottom: 3rem; padding: 2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+            <div>
+                <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin:0;"><i class="fa-solid fa-boxes-stacked" style="color:var(--primary);"></i> Pharmacy & Clinical Stock Manager</h3>
+                <p style="color:var(--text-secondary); font-size:0.95rem; margin-top:0.25rem;">Real-time stock audit tracking, replenishment triggers, and retail pricing ledger.</p>
+            </div>
+            <div style="display:flex; gap:1rem;">
+                {% if low_stock_count %}
+                    <span class="badge" style="background:rgba(245,158,11,0.1); color:var(--warning); border:1px solid var(--warning); padding:0.4rem 0.8rem; border-radius:0.5rem; font-weight:700;"><i class="fa-solid fa-triangle-exclamation"></i> {{ low_stock_count }} Low Stock Alerts</span>
+                {% endif %}
+                {% if out_of_stock_count %}
+                    <span class="badge" style="background:rgba(239,68,68,0.1); color:var(--danger); border:1px solid var(--danger); padding:0.4rem 0.8rem; border-radius:0.5rem; font-weight:700;"><i class="fa-solid fa-circle-exclamation"></i> {{ out_of_stock_count }} Out Of Stock Critical</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <table class="staff-table" style="margin-top: 1.5rem;">
+            <thead>
+                <tr>
+                    <th>Item Description</th>
+                    <th>Category</th>
+                    <th>In-Stock Quantity</th>
+                    <th>Alert Level</th>
+                    <th>Price/Unit</th>
+                    <th>Stock Condition</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory_items %}
+                    <tr>
+                        <td style="font-weight:600; color:var(--text-primary);">{{ item.name }}</td>
+                        <td style="text-transform:capitalize; color:var(--text-secondary);">{{ item.category }}</td>
+                        <td style="font-weight:700;">{{ item.quantity }} units</td>
+                        <td style="color:var(--text-secondary);">Below {{ item.reorder_level }} units</td>
+                        <td style="font-weight:600; color:var(--primary);">${{ item.price_per_unit }}</td>
+                        <td>
+                            {% if item.stock_status == 'out_of_stock' %}
+                                <span class="badge" style="background:rgba(239,68,68,0.1); color:var(--danger); border:1px solid var(--danger);"><i class="fa-solid fa-skull-crossbones"></i> Restock Immediate</span>
+                            {% elif item.stock_status == 'low_stock' %}
+                                <span class="badge" style="background:rgba(245,158,11,0.1); color:var(--warning); border:1px solid var(--warning);"><i class="fa-solid fa-triangle-exclamation"></i> Restock Requested</span>
+                            {% else %}
+                                <span class="badge" style="background:rgba(16,185,129,0.1); color:var(--success); border:1px solid var(--success);"><i class="fa-solid fa-circle-check"></i> Stock Adequate</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                            <i class="fa-solid fa-box-open" style="font-size:2.5rem; color:var(--text-muted); margin-bottom:0.5rem;"></i>
+                            <p>No inventory records found in the clinic database.</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

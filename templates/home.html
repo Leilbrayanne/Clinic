@@ -1,0 +1,459 @@
+{% extends 'base.html' %}
+
+{% block title %}Aetheria Clinic - Premium Care & Precision Orchestration{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-container {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 4rem;
+        align-items: center;
+        padding: 5rem 3rem;
+        position: relative;
+        background: linear-gradient(rgba(15, 23, 42, 0.82), rgba(2, 6, 23, 0.92)), url('/static/images/clinic_bg.png') no-repeat center center;
+        background-size: cover;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+        margin-top: 1rem;
+    }
+
+    .hero-text h1 {
+        font-family: var(--font-display);
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, var(--text-primary) 30%, #a5f3fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text h1 span {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text p {
+        color: var(--text-secondary);
+        font-size: 1.15rem;
+        margin-bottom: 2.5rem;
+        max-width: 580px;
+    }
+
+    .hero-cta {
+        display: flex;
+        gap: 1.25rem;
+    }
+
+    .hero-graphic {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .hero-circle {
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-glow), rgba(99, 102, 241, 0.15));
+        filter: blur(40px);
+        animation: float 6s ease-in-out infinite;
+        z-index: 1;
+    }
+
+    .hero-card {
+        z-index: 2;
+        position: relative;
+        width: 100%;
+        max-width: 380px;
+        background: rgba(17, 24, 39, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1.25rem;
+        padding: 2.25rem;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        width: fit-content;
+        margin-bottom: 1.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-15px) scale(1.05); }
+    }
+
+    /* Services Grid Section */
+    .section-title {
+        text-align: center;
+        margin-bottom: 4rem;
+        margin-top: 5rem;
+    }
+
+    .section-title h2 {
+        font-family: var(--font-display);
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .section-title p {
+        color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+
+    .service-card {
+        text-align: left;
+    }
+
+    .service-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        background: rgba(13, 148, 136, 0.1);
+        border: 1px solid rgba(13, 148, 136, 0.2);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: var(--transition-smooth);
+    }
+
+    .service-card:hover .service-icon {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .service-card h3 {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .service-card p {
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+    }
+
+    /* Appointment Section */
+    .appointment-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        margin-top: 6rem;
+        align-items: center;
+    }
+
+    .appointment-info h2 {
+        font-family: var(--font-display);
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+    }
+
+    .appointment-info p {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    .feature-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .feature-check {
+        color: var(--primary);
+        margin-top: 0.25rem;
+    }
+
+    .feature-item h4 {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .feature-item p {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        margin-bottom: 0;
+    }
+
+    /* Glassmorphic Form Custom Styling */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.25);
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    select.form-control option {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+    }
+
+    textarea.form-control {
+        resize: none;
+    }
+
+    .help-text {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    @media (max-width: 992px) {
+        .hero-container, .appointment-wrapper {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            text-align: center;
+        }
+        .hero-text p, .appointment-info p {
+            margin: 0 auto 2rem;
+        }
+        .hero-cta {
+            justify-content: center;
+        }
+        .hero-graphic {
+            order: -1;
+        }
+        .hero-card {
+            margin: 0 auto;
+        }
+        .feature-list {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <!-- HERO SECTION -->
+    <section class="hero-container">
+        <div class="hero-text">
+            <div class="stat-badge">
+                <i class="fa-solid fa-sparkles"></i> <span data-trn-key="hero_badge">High-End Coordinate Medical Platform</span>
+            </div>
+            <h1 data-trn-key="hero_title">Next-Gen Clinical Healthcare, Reimagined.</h1>
+            <p data-trn-key="hero_desc">Aetheria brings clinical excellence together with precision orchestration. Schedule consultations, manage patient details, and coordinate healthcare seamlessly.</p>
+            <div class="hero-cta">
+                <a href="#appointment" class="btn btn-primary btn-large"><i class="fa-solid fa-calendar-check"></i> <span data-trn-key="hero_cta_book">Book Consultation</span></a>
+                <a href="#services" class="btn btn-secondary btn-large" data-trn-key="hero_cta_services">Explore Services</a>
+            </div>
+        </div>
+        
+        <div class="hero-graphic">
+            <div class="hero-circle"></div>
+            <div class="hero-card">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgba(99, 102, 241, 0.15); display: flex; align-items: center; justify-content: center; color: var(--secondary);">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-weight:600; font-size:0.95rem;">Full Encryption</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">HIPAA clinical standard compliant</p>
+                    </div>
+                </div>
+                
+                <div style="padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 0.75rem; margin-bottom: 1.5rem;">
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;" data-trn-key="uptime_title">System Uptime</span>
+                    <h3 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--success); margin: 0.25rem 0;">99.99%</h3>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);" data-trn-key="uptime_desc">Real-time server health monitoring</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="fa-solid fa-users"></i> <span data-trn-key="patients_title">Registered Patients</span></span>
+                    <span style="font-weight: 700; color: var(--primary);">2,500+</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services">
+        <div class="section-title">
+            <h2 data-trn-key="services_title">Our Clinical Services</h2>
+            <p data-trn-key="services_desc">Experience specialized precision diagnostics and dedicated primary healthcare workflows curated by exceptional clinical professionals.</p>
+        </div>
+        
+        <div class="services-grid">
+            <!-- Cardiology -->
+            <div class="glass-card service-card">
+                <div class="service-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                <h3 data-trn-key="service_cardio_title">Cardiology</h3>
+                <p data-trn-key="service_cardio_desc">Complete cardiovascular diagnostics, arrhythmia tracking, and personalized heart health recovery coordination.</p>
+            </div>
+            
+            <!-- Pediatrics -->
+            <div class="glass-card service-card">
+                <div class="service-icon"><i class="fa-solid fa-baby"></i></div>
+                <h3 data-trn-key="service_peds_title">Pediatrics</h3>
+                <p data-trn-key="service_peds_desc">Dedicated child care, developmental screening, immunization management, and child welfare consultation.</p>
+            </div>
+            
+            <!-- General Medicine -->
+            <div class="glass-card service-card">
+                <div class="service-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                <h3 data-trn-key="service_med_title">General Medicine</h3>
+                <p data-trn-key="service_med_desc">Primary health assessments, annual physical screenings, preventive medicine, and chronic disease supervision.</p>
+            </div>
+            
+            <!-- Diagnostics -->
+            <div class="glass-card service-card">
+                <div class="service-icon"><i class="fa-solid fa-microscope"></i></div>
+                <h3 data-trn-key="service_diag_title">Advanced Diagnostics</h3>
+                <p data-trn-key="service_diag_desc">State-of-the-art pathology, fast blood laboratory analysis, digital radiology, and rapid diagnostic workflows.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- APPOINTMENT SUBMISSION SECTION -->
+    <section class="appointment-wrapper" id="appointment">
+        <div class="appointment-info">
+            <h2 data-trn-key="appt_title">Request an Appointment & Coordinate Care</h2>
+            <p data-trn-key="appt_desc">Submit your preferred date and contact details. Our administrative coordinators will verify your information and schedule your consultation with the requested specialist.</p>
+            
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <i class="fa-solid fa-circle-check feature-check"></i>
+                    <div>
+                        <h4 data-trn-key="feature_onboard_title">Fast Patient Onboarding</h4>
+                        <p data-trn-key="feature_onboard_desc">Our cashiers and staff register your patient profile instantly, minimizing administrative friction.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <i class="fa-solid fa-circle-check feature-check"></i>
+                    <div>
+                        <h4 data-trn-key="feature_vitals_title">Nurse Clinical Vitals</h4>
+                        <p data-trn-key="feature_vitals_desc">Nurses record preliminary patient metrics (weight, height, temperature, tension) for immediate doctor reference.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <i class="fa-solid fa-circle-check feature-check"></i>
+                    <div>
+                        <h4 data-trn-key="feature_realtime_title">Real-Time Appointment Tracking</h4>
+                        <p data-trn-key="feature_realtime_desc">Doctors access your clinical files instantly from their secure portal for high-precision treatment.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="glass-card">
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:1.5rem;"><i class="fa-solid fa-calendar-plus" style="color:var(--primary);"></i> <span data-trn-key="form_title">Appointment Intake</span></h3>
+            
+            <form method="POST" action="{% url 'home' %}">
+                {% csrf_token %}
+                
+                <!-- Fullname -->
+                <div class="form-group">
+                    <label for="id_fullname">{{ form.fullname.label }}</label>
+                    <input type="text" name="fullname" id="id_fullname" class="form-control" placeholder="Jane Doe" required value="{{ form.fullname.value|default:'' }}">
+                </div>
+                
+                <!-- Email & Phone in 2-column Grid -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="id_email">{{ form.email.label }}</label>
+                        <input type="email" name="email" id="id_email" class="form-control" placeholder="jane@example.com" required value="{{ form.email.value|default:'' }}">
+                        <span class="help-text">{{ form.email.help_text }}</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_phone">{{ form.phone.label }}</label>
+                        <input type="text" name="phone" id="id_phone" class="form-control" placeholder="+1 (555) 123-4567" required value="{{ form.phone.value|default:'' }}">
+                    </div>
+                </div>
+                
+                <!-- Service & Preferred Date in 2-column Grid -->
+                <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="id_service">{{ form.service.label }}</label>
+                        <select name="service" id="id_service" class="form-control" required>
+                            <option value="" disabled selected>Select Clinical Service</option>
+                            <option value="Cardiology" {% if form.service.value == 'Cardiology' %}selected{% endif %}>Cardiology Department</option>
+                            <option value="Pediatrics" {% if form.service.value == 'Pediatrics' %}selected{% endif %}>Pediatrics Care</option>
+                            <option value="General Medicine" {% if form.service.value == 'General Medicine' %}selected{% endif %}>General Medicine Checkup</option>
+                            <option value="Diagnostics" {% if form.service.value == 'Diagnostics' %}selected{% endif %}>Advanced Diagnostics Lab</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_appointmentDate">{{ form.appointmentDate.label }}</label>
+                        <input type="date" name="appointmentDate" id="id_appointmentDate" class="form-control" required value="{{ form.appointmentDate.value|default:'' }}">
+                    </div>
+                </div>
+                
+                <!-- Message -->
+                <div class="form-group">
+                    <label for="id_message">{{ form.message.label }}</label>
+                    <textarea name="message" id="id_message" class="form-control" placeholder="Provide any additional symptoms or details (optional)..." rows="4">{{ form.message.value|default:'' }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; margin-top: 1rem; font-size: 1rem;">
+                    <i class="fa-solid fa-paper-plane"></i> <span data-trn-key="form_submit">Submit Appointment Request</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Cashier Registry - Administrator Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-top: 2rem;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .custom-table th, .custom-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table th {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .custom-table td {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+    }
+
+    .badge-status {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-pending { background: rgba(245,158,11,0.15); color: var(--warning); border:1px solid rgba(245,158,11,0.25); }
+    .badge-approved { background: rgba(16,185,129,0.15); color: var(--success); border:1px solid rgba(16,185,129,0.25); }
+    .badge-rejected { background: rgba(239,68,68,0.15); color: var(--danger); border:1px solid rgba(239,68,68,0.25); }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'cashier_view' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Cashier Workspace</a>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.25rem;"><i class="fa-solid fa-cash-register" style="color:var(--primary);"></i> Cashier Query Results</h1>
+        <p style="color:var(--text-secondary);">Listing matching billing staff accounts from search results.</p>
+    </div>
+
+    <div class="table-container">
+        {% if cashiers %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Cashier Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Status</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cashier in cashiers %}
+                        <tr>
+                            <td style="font-weight:600;">{{ cashier.name }}</td>
+                            <td>{{ cashier.email }}</td>
+                            <td>{{ cashier.phone }}</td>
+                            <td>
+                                <span class="badge-status badge-{{ cashier.approval_status }}">
+                                    {{ cashier.get_approval_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ cashier.created_at|date:"Y-m-d" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                <i class="fa-solid fa-cash-register" style="font-size:3rem; color:var(--border-color); margin-bottom:1rem;"></i>
+                <p>No cashier accounts matched this query.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

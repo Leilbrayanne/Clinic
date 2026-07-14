@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Clinical Portal - Aetheria{% endblock %}
+
+{% block extra_css %}
+<style>
+    .doctor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        transition: var(--transition-smooth);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+    }
+
+    .stat-icon {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        background: rgba(13, 148, 136, 0.1);
+        color: var(--primary);
+    }
+
+    .stat-info h3 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .stat-info p {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+    }
+
+    .panel-section {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .action-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        font-weight: 500;
+        transition: var(--transition-smooth);
+    }
+
+    .action-item:hover {
+        background: rgba(13, 148, 136, 0.05);
+        border-color: var(--primary);
+        padding-left: 1.5rem;
+    }
+
+    .action-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .action-label i {
+        color: var(--primary);
+    }
+
+    .appt-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .appt-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: rgba(255,255,255,0.01);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+    }
+
+    .badge-scheduled {
+        background: rgba(99, 102, 241, 0.15);
+        color: var(--secondary);
+        border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+</style>
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+<style>
+    /* Customize FullCalendar colors to match luxurious Aetheria theme perfectly */
+    .fc-theme-standard .fc-scrollgrid {
+        border: 1px solid var(--border-color) !important;
+    }
+    .fc-theme-standard td, .fc-theme-standard th {
+        border: 1px solid var(--border-color) !important;
+    }
+    .fc .fc-toolbar-title {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+    .fc .fc-button-primary {
+        background-color: rgba(255, 255, 255, 0.02) !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+        text-transform: capitalize;
+        transition: var(--transition-smooth);
+    }
+    .fc .fc-button-primary:hover {
+        background-color: var(--primary) !important;
+        border-color: var(--primary) !important;
+    }
+    .fc .fc-button-active {
+        background-color: var(--primary) !important;
+        border-color: var(--primary) !important;
+    }
+    .fc-daygrid-day-number, .fc-col-header-cell-cushion {
+        color: var(--text-primary) !important;
+        font-weight: 600;
+        text-decoration: none !important;
+    }
+    .fc-day-today {
+        background: rgba(13, 148, 136, 0.05) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.5rem; letter-spacing:-0.02em;">Doctor Portal</h1>
+            <p style="color:var(--text-secondary);">Access patient queues, clinical vitals, coordinate appointments, and submit medical files.</p>
+        </div>
+        <div style="display:flex; gap:1rem;">
+            <a href="{% url 'appointment_view' %}" class="btn btn-primary"><i class="fa-solid fa-calendar-plus"></i> Manage Appointments</a>
+        </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="doctor-grid">
+        <!-- Active Patients -->
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-hospital-user"></i></div>
+            <div class="stat-info">
+                <p>Patients Count</p>
+                <h3>{{ patients_count|default:6 }}</h3>
+            </div>
+        </div>
+        <!-- Scheduled Appointments -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--secondary); background:rgba(99,102,241,0.1);"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-info">
+                <p>Total Appointments</p>
+                <h3>{{ appointments_count|default:2 }}</h3>
+            </div>
+        </div>
+        <!-- Pending Tasks -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--warning); background:rgba(245,158,11,0.1);"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+            <div class="stat-info">
+                <p>Active Queue</p>
+                <h3>{{ pending_tasks|default:2 }}</h3>
+            </div>
+        </div>
+        <!-- Incoming Web Inquiries -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--success); background:rgba(16,185,129,0.1);"><i class="fa-solid fa-circle-question"></i></div>
+            <div class="stat-info">
+                <p>Web Inquiries</p>
+                <h3>{{ contact_list_count|default:4 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- TWO COLUMN PANELS -->
+    <div class="panel-section">
+        <!-- Active Appointments Queue -->
+        <div class="glass-card">
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:1rem;"><i class="fa-solid fa-calendar-day" style="color:var(--primary);"></i> Active Clinical Queue</h3>
+            <p style="color:var(--text-secondary); margin-bottom:1.5rem;">The following is the queue of scheduled patient consultations for medical checkups today.</p>
+            
+            <div class="appt-list">
+                <div class="appt-item">
+                    <div>
+                        <h4 style="font-weight:600; font-size:1rem;">Jane Doe</h4>
+                        <span style="font-size:0.8rem; color:var(--text-secondary);"><i class="fa-regular fa-clock"></i> 09:00 AM - 09:30 AM</span>
+                    </div>
+                    <div>
+                        <span class="badge badge-scheduled">Scheduled</span>
+                    </div>
+                </div>
+                <div class="appt-item">
+                    <div>
+                        <h4 style="font-weight:600; font-size:1rem;">John Smith</h4>
+                        <span style="font-size:0.8rem; color:var(--text-secondary);"><i class="fa-regular fa-clock"></i> 10:15 AM - 10:45 AM</span>
+                    </div>
+                    <div>
+                        <span class="badge badge-scheduled">Scheduled</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Navigation -->
+        <div class="quick-actions">
+            <h3 style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; margin-bottom:0.5rem;"><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Actions</h3>
+            
+            <!-- Patient List -->
+            <a href="{% url 'doctor_patient_view' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-users"></i> Patient Profiles</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+
+            <!-- Search -->
+            <a href="{% url 'doctor_search_patient' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-magnifying-glass"></i> Search Patient</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+
+            <!-- Web Requests -->
+            <a href="{% url 'contact_requests' %}" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-envelope-open-text"></i> Web Request Intake</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            
+            <!-- PDF Report -->
+            <form method="POST" action="{% url 'generate_appointment_report' %}" style="display:none;" id="pdf_form">
+                {% csrf_token %}
+                <input type="hidden" name="start_date" value="2026-01-01">
+                <input type="hidden" name="end_date" value="2026-12-31">
+            </form>
+            <a href="#" onclick="document.getElementById('pdf_form').submit(); return false;" class="action-item">
+                <span class="action-label"><i class="fa-solid fa-file-pdf"></i> Generate PDF Report</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE VISUAL SCHEDULING BOARD -->
+    <div class="glass-card" style="margin-top: 3rem; margin-bottom: 3rem; padding: 2rem;">
+        <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin-bottom:0.5rem;"><i class="fa-solid fa-calendar-days" style="color:var(--primary);"></i> Interactive Visual Scheduling Board</h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:1.5rem;">Plot consultations, review clinical timelines, and manage your weekly and monthly operational schedules dynamically.</p>
+        
+        <div id='calendar' style="background: rgba(15, 23, 42, 0.45); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border-color); color: var(--text-primary);"></div>
+    </div>
+
+    <!-- FullCalendar JS Script Execution -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var eventsData = {{ calendar_events_json|safe }};
+            
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                themeSystem: 'standard',
+                events: eventsData,
+                eventClick: function(info) {
+                    if (info.event.url) {
+                        window.location.href = info.event.url;
+                        info.jsEvent.preventDefault();
+                    }
+                },
+                eventDidMount: function(info) {
+                    info.el.style.borderRadius = '0.35rem';
+                    info.el.style.padding = '3px 6px';
+                    info.el.style.fontSize = '0.8rem';
+                    info.el.style.fontWeight = '600';
+                    info.el.style.border = 'none';
+                    info.el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+                }
+            });
+            calendar.render();
+        });
+    </script>
+{% endblock %}

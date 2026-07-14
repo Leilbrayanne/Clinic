@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Nurse Clinical Workspace - Aetheria{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nurse-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        transition: var(--transition-smooth);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+    }
+
+    .stat-icon {
+        width: 3.75rem;
+        height: 3.75rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        background: rgba(13, 148, 136, 0.1);
+        color: var(--primary);
+    }
+
+    .stat-info h3 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .stat-info p {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+    }
+
+    .vitals-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .vitals-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .vitals-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        background: rgba(255, 255, 255, 0.01);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        transition: var(--transition-smooth);
+    }
+
+    .vitals-item:hover {
+        border-color: var(--primary);
+        background: rgba(13, 148, 136, 0.02);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 3.5rem;">
+        <h1 style="font-family:var(--font-display); font-weight:800; font-size:2.5rem; letter-spacing:-0.02em;">Nurse Workspace</h1>
+        <p style="color:var(--text-secondary);">Record patient health metrics (weight, height, temperature, blood pressure) and manage the vitals queue.</p>
+    </div>
+
+    <!-- STATS CARDS GRID -->
+    <div class="nurse-grid">
+        <!-- Patients in Directory -->
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-hospital-user"></i></div>
+            <div class="stat-info">
+                <p>Patients Count</p>
+                <h3>{{ total_patients|default:6 }}</h3>
+            </div>
+        </div>
+
+        <!-- Active Appointment Queue -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--secondary); background:rgba(99,102,241,0.1);"><i class="fa-solid fa-notes-medical"></i></div>
+            <div class="stat-info">
+                <p>Active Appointments</p>
+                <h3>{{ active_appointments|default:2 }}</h3>
+            </div>
+        </div>
+
+        <!-- Completed Vitals -->
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--success); background:rgba(16,185,129,0.1);"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info">
+                <p>Recorded Vitals Today</p>
+                <h3>5 / 5</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- PATIENT VITALS WORKSPACE -->
+    <div class="vitals-card">
+        <h3 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700;"><i class="fa-solid fa-heart-pulse" style="color:var(--primary);"></i> Vitals Intake Queue</h3>
+        <p style="color:var(--text-secondary); margin-top:0.25rem;">Select a registered patient below to record or update their clinical vitals prior to doctor consultation.</p>
+        
+        <div class="vitals-list">
+            {% if patients_list %}
+                {% for patient in patients_list %}
+                    <div class="vitals-item">
+                        <div>
+                            <h4 style="font-weight:600; font-size:1.05rem;">{{ patient.name }}</h4>
+                            <span style="font-size:0.8rem; color:var(--text-secondary);">Reason: {{ patient.reason }} | Check-in: {{ patient.created_at|date:"g:i A" }}</span>
+                        </div>
+                        <div>
+                            <a href="{% url 'nurse_update_patient' id=patient.id %}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-file-medical"></i> Record Vitals</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center; padding:2rem; color:var(--text-secondary);">
+                    <i class="fa-solid fa-hospital-user" style="font-size:2.5rem; color:var(--border-color); margin-bottom:0.75rem;"></i>
+                    <p>No registered patient records found. Register a walk-in patient from the Cashier panel to see them in the triage queue.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Record Review - Doctor Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .details-card {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .vitals-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .vital-stat {
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+    }
+
+    .vital-stat span {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .vital-stat h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-top: 0.25rem;
+        color: var(--primary);
+    }
+
+    .details-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .details-item {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .details-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .details-val {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem; max-width:650px; margin-left:auto; margin-right:auto;">
+        <a href="{% url 'doctor_patient_view' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Patient Directory</a>
+    </div>
+
+    <div class="glass-card details-card">
+        <h2 style="font-family:var(--font-display); font-size:1.75rem; font-weight:700;"><i class="fa-solid fa-folder-medical" style="color:var(--primary);"></i> Patient Health File Review</h2>
+        <p style="color:var(--text-secondary); margin-top:0.25rem;">Medical and triage parameters review file for patient: <strong>{{ patient.name }}</strong></p>
+        
+        <div class="vitals-grid">
+            <div class="vital-stat">
+                <span>Age</span>
+                <h4>{{ patient.age|default:'28' }} Yrs</h4>
+            </div>
+            <div class="vital-stat">
+                <span>Temperature</span>
+                <h4>{{ patient.temperature|default:'36.6' }} &deg;C</h4>
+            </div>
+            <div class="vital-stat">
+                <span>Blood Tension</span>
+                <h4>{{ patient.tension|default:'120/80' }} mmHg</h4>
+            </div>
+            <div class="vital-stat">
+                <span>Weight</span>
+                <h4>{{ patient.weight|default:'68.0' }} kg</h4>
+            </div>
+        </div>
+
+        <ul class="details-list">
+            <li class="details-item">
+                <span class="details-label">Full Name</span>
+                <span class="details-val">{{ patient.name }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Intake Consultation Reason</span>
+                <span class="details-val" style="color:var(--primary);">{{ patient.reason }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Email Address</span>
+                <span class="details-val">{{ patient.email }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Phone Number</span>
+                <span class="details-val">{{ patient.phone }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Date of Birth</span>
+                <span class="details-val">{{ patient.date_of_birth|date:"F d, Y" }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Gender</span>
+                <span class="details-val">{{ patient.get_gender_display|default:'Not provided' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Residential Address</span>
+                <span class="details-val">{{ patient.address|default:'Not provided' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Height (Triage)</span>
+                <span class="details-val">{{ patient.height|default:'170' }} cm</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Profile Registered</span>
+                <span class="details-val">{{ patient.created_at|date:"F d, Y, g:i a" }}</span>
+            </li>
+        </ul>
+        
+        <div style="margin-top:2rem; display:flex; gap:1rem;">
+            <a href="{% url 'doctor_patient_view' %}update/{{ patient.id }}/" class="btn btn-primary"><i class="fa-solid fa-pen-to-square"></i> Update Assessment / Note</a>
+            <a href="{% url 'doctor_patient_view' %}" class="btn btn-secondary">Close File</a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Profile Audit - Administrator Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .details-card {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .details-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-top: 2rem;
+    }
+
+    .details-item {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .details-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .details-val {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .badge-status {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .badge-pending { background: rgba(245,158,11,0.15); color: var(--warning); border:1px solid rgba(245,158,11,0.2); }
+    .badge-approved { background: rgba(16,185,129,0.15); color: var(--success); border:1px solid rgba(16,185,129,0.2); }
+    .badge-rejected { background: rgba(239,68,68,0.15); color: var(--danger); border:1px solid rgba(239,68,68,0.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-bottom: 2rem; max-width:600px; margin-left:auto; margin-right:auto;">
+        <a href="{% url 'doctor_view' %}" style="text-decoration:none; color:var(--primary); font-weight:600; font-size:0.9rem;"><i class="fa-solid fa-arrow-left-long"></i> Back to Doctor Registry</a>
+    </div>
+
+    <div class="glass-card details-card">
+        <h2 style="font-family:var(--font-display); font-size:1.75rem; font-weight:700;"><i class="fa-solid fa-address-card" style="color:var(--primary);"></i> Doctor Profile Audit</h2>
+        <p style="color:var(--text-secondary); margin-top:0.25rem;">Detailed clinical registry file for physician: <strong>Dr. {{ doctor.name }}</strong></p>
+        
+        <ul class="details-list">
+            <li class="details-item">
+                <span class="details-label">Full Name</span>
+                <span class="details-val">Dr. {{ doctor.name }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Medical Specialization</span>
+                <span class="details-val" style="background:rgba(13,148,136,0.08); padding:0.25rem 0.5rem; border-radius:0.25rem; font-size:0.85rem; font-weight:600; color:var(--primary);">{{ doctor.specialization|default:'General Practitioner' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Years of Experience</span>
+                <span class="details-val">{{ doctor.experience_years }} Years</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">System Authorization Status</span>
+                <span class="details-val">
+                    <span class="badge-status badge-{{ doctor.approval_status }}">
+                        {{ doctor.get_approval_status_display }}
+                    </span>
+                </span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Email Address</span>
+                <span class="details-val">{{ doctor.email }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Phone Number</span>
+                <span class="details-val">{{ doctor.phone }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Residential Address</span>
+                <span class="details-val">{{ doctor.address|default:'Not provided' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Available Consultation Days</span>
+                <span class="details-val" style="color:var(--secondary);">{{ doctor.available_days|default:'Mon, Tue, Wed, Thu, Fri' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Gender</span>
+                <span class="details-val">{{ doctor.get_gender_display|default:'Not provided' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Date of Birth</span>
+                <span class="details-val">{{ doctor.date_of_birth|default:'Not provided' }}</span>
+            </li>
+            <li class="details-item">
+                <span class="details-label">Profile Created</span>
+                <span class="details-val">{{ doctor.created_at|date:"F d, Y, g:i a" }}</span>
+            </li>
+        </ul>
+        
+        <div style="margin-top:2rem; display:flex; gap:1rem;">
+            <a href="{% url 'update_doctor' id=doctor.id %}" class="btn btn-primary"><i class="fa-solid fa-pen-to-square"></i> Modify Specialization</a>
+            <a href="{% url 'doctor_view' %}" class="btn btn-secondary">Close Audit</a>
+        </div>
+    </div>
+{% endblock %}
